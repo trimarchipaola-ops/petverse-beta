@@ -102,7 +102,7 @@ export default function AvatarEditor() {
           <Card className="text-[12.5px] text-mute">
             Carica una foto del tuo pet: l'intelligenza artificiale la trasforma nel suo avatar. Una foto basta; con tre foto (in piedi, da seduto, di profilo) l'avatar gli somiglia di più.
             {reale ? <b className="mt-1.5 block text-ink">Le foto vengono inviate al servizio di intelligenza artificiale solo per creare l'avatar e non vengono conservate. Prima dell'invio togliamo i dati dello scatto, come la posizione.</b>
-              : <b className="mt-1.5 block text-ink">In questa beta la trasformazione è simulata: la foto resta sul telefono e ne usiamo solo il colore del mantello.</b>}
+              : <b className="mt-1.5 block text-yellow-300">La trasformazione reale dalla foto non è ancora attiva: per ora l'avatar parte dal modello della specie e prende dalla foto solo il colore del mantello. La foto resta sul telefono.</b>}
           </Card>
           <div className="mt-2.5 grid grid-cols-3 gap-2">
             {[0, 1, 2].map((i) => (
@@ -117,7 +117,7 @@ export default function AvatarEditor() {
             setFoto((x) => [...x, ...fs].slice(0, 3)); setFase(""); e.target.value = "";
           }} />
           <Button variant="grad" className="mt-2.5" t="avatar-genera" disabled={!foto.length || fase === "lavoro"} onClick={genera}>
-            <Icon name="wand" /> {fase === "lavoro" ? FASI[reale ? passo : 0] : !foto.length ? "Aggiungi almeno una foto" : img ? "Rigenera l'avatar" : `Crea l'avatar da ${foto.length === 1 ? "questa foto" : `${foto.length} foto`}`}
+            <Icon name="wand" /> {fase === "lavoro" ? FASI[reale ? passo : 0] : !foto.length ? "Aggiungi almeno una foto" : img ? "Rigenera l'avatar" : reale === false ? "Prova la simulazione" : `Crea l'avatar da ${foto.length === 1 ? "questa foto" : `${foto.length} foto`}`}
           </Button>
           {fase === "lavoro" && reale && <p className="mt-1.5 text-center text-[12px] text-mute">Di solito ci vogliono tra 20 e 60 secondi.</p>}
           {fase === "fatto" && (
