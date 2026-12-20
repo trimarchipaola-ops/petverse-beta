@@ -4,6 +4,7 @@
 // Pose usate: idle, curioso, gioco, riposo, carezza (gatto), scrollata (cane), bandana/coroncina/medaglia (cane).
 // Le specie senza modello 3D ("altro") usano le immagini di src/assets/avatars/.
 import type { AvatarCfg, Pet, Specie } from "@/data/sample";
+import { leggiFoto } from "./avatarFoto";
 
 export type Av = { src: string; fit: "figure" | "portrait"; filter?: string; scale?: number };
 
@@ -54,8 +55,13 @@ export const baseOf = (p: Pick<Pet, "specie" | "razza">): Av => {
 };
 
 // avatar del pet per le miniature: modello con mantello e accessorio scelti, altrimenti immagine base
+// immagine generata dalla foto del pet, se c'è
+export const fotoOf = (cfg?: AvatarCfg | null) => (cfg?.img ? leggiFoto(cfg.img) : undefined);
+
 export const avatarOf = (p: Pick<Pet, "specie" | "razza" | "avatar">): Av => {
   const cfg = p.avatar;
+  const f = fotoOf(cfg);
+  if (f) return { src: f, fit: cfg?.opaco ? "portrait" : "figure", scale: cfg?.taglia };
   if (!cfg || p.specie === "altro") return baseOf(p);
   return { src: posaSrc(p.specie, "idle", cfg.accessorio) ?? baseOf(p).src, fit: "figure", filter: filtro(p.specie, cfg.mantello), scale: cfg.taglia };
 };

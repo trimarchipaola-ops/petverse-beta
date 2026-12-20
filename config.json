@@ -1,0 +1,4 @@
+{
+  "avatarEndpoint": "",
+  "_nota": "Incolla tra le virgolette di avatarEndpoint l'URL della web app di avatar_da_foto.gs (finisce con /exec). Vuoto = avatar dalla foto simulato."
+}

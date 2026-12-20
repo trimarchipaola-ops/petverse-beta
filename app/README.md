@@ -47,7 +47,9 @@ Modifiche concordate nella call del 20/12/2026 tra Paola Trimarchi e Olimpia Cor
 
 **Parametri di prova** (da validare): tutti in `CONFIG` di `src/lib/rewards.ts`.
 
-**Simulazioni e limiti**: generazione dell'avatar dalle foto, foto in app, GPS, QR, acquisti confermati, pagamenti e piani, chat e videochiamate sono simulati; le regole del percorso Reward funzionano davvero. Per orecchie e muso e per i modelli di razza servono nuovi asset. Premi, challenge e privacy (foto, GPS, QR, storie) vanno verificati con il legale prima del lancio.
+**Avatar dalla foto (reale)**: la foto viene trasformata in avatar Soft Cartoon 3D dall'intelligenza artificiale di OpenAI tramite lo script `avatar_da_foto.gs` (Google Apps Script, che custodisce la chiave). Il telefono rimpicciolisce le foto, toglie i dati dello scatto e ne invia un collage; l'avatar torna con sfondo trasparente e resta salvato solo nel browser. Per attivarlo: installare lo script (istruzioni in testa al file) e incollare il suo URL in `config.json` alla voce `avatarEndpoint` (nel sito pubblicato si modifica direttamente il file `config.json` nella radice del repository, senza ricompilare). Con l'indirizzo vuoto l'app usa la simulazione: colore del mantello sul modello della specie. Lo script ha un limite giornaliero di avatar (`LIMITE_GIORNALIERO`) per contenere la spesa.
+
+**Simulazioni e limiti**: foto in app e GPS del percorso Reward, QR, acquisti confermati, pagamenti e piani, chat e videochiamate sono simulati; le regole del percorso Reward funzionano davvero. Per orecchie e muso e per i modelli di razza servono nuovi asset. Premi, challenge e privacy (foto, GPS, QR, storie) vanno verificati con il legale prima del lancio.
 
 ## Registrazione delle interazioni
 

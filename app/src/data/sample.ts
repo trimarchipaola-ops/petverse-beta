@@ -26,7 +26,8 @@ export const RAZZE: Record<Specie, string[]> = {
 };
 
 // Avatar facoltativo: modello della specie (da razza o da foto), mantello, taglia e un accessorio alla volta.
-export type AvatarCfg = { modo: "razza" | "foto"; mantello: string; taglia: number; accessorio: string };
+// img: avatar generato dalla foto (salvato a parte, in avatarFoto.ts); opaco: l'AI non ha tolto lo sfondo.
+export type AvatarCfg = { modo: "razza" | "foto"; mantello: string; taglia: number; accessorio: string; img?: "pet" | "demo" | "anteprima"; opaco?: boolean };
 export type Pet = { nome: string; specie: Specie; razza: string; eta: string; peso: string; sesso?: string; microchip?: string; avatar?: AvatarCfg | null };
 
 export const PET_ESEMPIO: Pet = {

@@ -23,9 +23,10 @@ export function Info() {
   const blocks: [string, string][] = [
     ["Che cos'è questa beta", "Una versione dimostrativa di PetVerse, in fase di validazione con proprietari, professionisti e aziende. Professionisti, prezzi, eventi e numeri sono di esempio."],
     ["Cosa registriamo", "In forma anonima: le schermate che apri, quanto ci resti e i pulsanti che tocchi, più le risposte che scegli di dare (per esempio quanto pagheresti un servizio). Ogni visita ha un codice casuale che non è collegato a te."],
-    ["Cosa non registriamo", "Nome, email, telefono, posizione. Il testo che scrivi all'AI non viene salvato: registriamo solo il tipo di domanda e il livello di urgenza. Le foto per l'avatar restano sul tuo telefono: non vengono caricate."],
+    ["Cosa non registriamo", "Nome, email, telefono, posizione. Il testo che scrivi all'AI non viene salvato: registriamo solo il tipo di domanda e il livello di urgenza. Le foto per l'avatar non vengono registrate né conservate."],
     ["L'intelligenza artificiale", "In questa beta le risposte dell'AI sono simulate. La versione definitiva userà una base di conoscenza veterinaria, nutrizionale e comportamentale specialistica. PetVerse orienta e non sostituisce il veterinario."],
-    ["Cosa è simulato", "La generazione dell'avatar dalle foto (qui prende solo il colore del mantello), foto in app, GPS, QR agli eventi, acquisti confermati dai partner, pagamenti e piani, chat e videochiamate. Le regole del percorso Reward invece funzionano davvero, con parametri di prova."],
+    ["L'avatar dalla foto", "Se carichi una foto del tuo pet, l'intelligenza artificiale la trasforma nel suo avatar. La foto viene inviata al servizio solo per questo e non viene conservata; prima dell'invio togliamo i dati dello scatto, come la posizione. L'avatar resta salvato solo in questo browser."],
+    ["Cosa è simulato", "Foto in app e GPS del percorso Reward, QR agli eventi, acquisti confermati dai partner, pagamenti e piani, chat e videochiamate. Le regole del percorso Reward invece funzionano davvero, con parametri di prova."],
     ["Le reazioni dell'avatar", "Sono un modo per giocare con il proprio animale: non rappresentano il suo stato di salute."],
   ];
   return <div className="space-y-2.5">{blocks.map(([t, d]) => <Card key={t}><b>{t}</b><p className="mt-1 text-[12.5px] text-mute">{d}</p></Card>)}</div>;

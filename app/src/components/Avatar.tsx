@@ -4,7 +4,7 @@
 // Le animazioni non rappresentano lo stato clinico reale dell'animale.
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Pet, Specie } from "@/data/sample";
-import { avatarOf, baseOf, filtro, posaSrc, type Posa } from "@/lib/avatars";
+import { avatarOf, baseOf, filtro, fotoOf, posaSrc, type Posa } from "@/lib/avatars";
 import { isMuted, onMute, play, setMuted, type Suono } from "@/lib/sound";
 import { track } from "@/lib/tracking";
 import { Icon } from "./ui";
@@ -49,12 +49,13 @@ const R: Record<Exclude<Specie, "altro">, Record<Reazione, Def>> = {
 export const avatarSay = (r: Reazione, testo?: string) => window.dispatchEvent(new CustomEvent("pv-avatar", { detail: { r, testo } }));
 
 // accessori disegnati sopra gatto e coniglio (per il cane ci sono le immagini dedicate)
-function Accessorio({ sp, id }: { sp: Specie; id: string }) {
-  if (id === "base" || sp === "altro" || (sp === "cane" && id !== "sciarpa")) return null;
+function Accessorio({ sp, id, foto }: { sp: Specie; id: string; foto?: boolean }) {
+  if (id === "base" || (!foto && (sp === "altro" || (sp === "cane" && id !== "sciarpa")))) return null;
   const pos: Record<string, { head: [number, number]; neck: [number, number]; w: number }> = {
     gatto: { head: [50, 3], neck: [50, 43], w: 42 }, coniglio: { head: [50, 1], neck: [50, 55], w: 36 }, cane: { head: [52, 2], neck: [52, 47], w: 46 },
+    foto: { head: [50, 4], neck: [50, 45], w: 40 },
   };
-  const p = pos[sp];
+  const p = foto ? pos.foto : pos[sp];
   const at = id === "coroncina" ? p.head : p.neck;
   const style = { left: `${at[0]}%`, top: `${at[1]}%`, width: `${id === "coroncina" ? p.w * 0.55 : p.w}%` };
   return (
@@ -93,7 +94,8 @@ type StageProps = { pet: Pet; size: number; controls?: boolean; className?: stri
 export function AvatarStage({ pet, size, controls, className = "", bubble = true, bubbleRight, listen = true, onLongPress, t = "avatar" }: StageProps) {
   const sp = pet.specie;
   const cfg = pet.avatar;
-  const interattivo = !!cfg && sp !== "altro";
+  const foto = fotoOf(cfg); // avatar generato dalla foto: stessa immagine per tutte le reazioni, animate dal movimento
+  const interattivo = !!cfg && (sp !== "altro" || !!foto);
   const [posa, setPosa] = useState<Posa>("idle");
   const [anim, setAnim] = useState("");
   const [fx, setFx] = useState<{ kind?: Def["fx"]; k: number }>({ k: 0 });
@@ -105,14 +107,14 @@ export function AvatarStage({ pet, size, controls, className = "", bubble = true
     window.clearTimeout(idle.current);
     if (!interattivo) return;
     idle.current = window.setTimeout(() => {
-      const d = R[sp as Exclude<Specie, "altro">].riposo;
+      const d = R[(sp === "altro" ? "coniglio" : sp) as Exclude<Specie, "altro">].riposo;
       setPosa(d.posa); setAnim(d.anim); setFx({ kind: d.fx, k: Date.now() });
     }, 25000);
   }, [interattivo, sp]);
 
   const react = useCallback((r: Reazione, testo?: string, silent?: boolean) => {
     if (!interattivo) return;
-    const d = R[sp as Exclude<Specie, "altro">][r];
+    const d = R[(sp === "altro" ? "coniglio" : sp) as Exclude<Specie, "altro">][r];
     if (busy.current && r !== "traguardo") return; // niente code infinite
     busy.current = d.ms > 0;
     setPosa(d.posa); setAnim(""); requestAnimationFrame(() => setAnim(d.anim));
@@ -147,8 +149,9 @@ export function AvatarStage({ pet, size, controls, className = "", bubble = true
     single.current = window.setTimeout(() => { track("tap", `${t}:${testa ? "carezza" : "tocco"}`); react(testa ? "carezza" : "tocco"); }, 280);
   };
 
-  const src = (interattivo ? posaSrc(sp, posa, cfg!.accessorio) : undefined) ?? avatarOf(pet).src ?? baseOf(pet).src;
-  const flt = cfg ? filtro(sp, cfg.mantello) : "";
+  const src = foto ?? (interattivo ? posaSrc(sp, posa, cfg!.accessorio) : undefined) ?? avatarOf(pet).src ?? baseOf(pet).src;
+  const flt = cfg && !foto ? filtro(sp, cfg.mantello) : "";
+  const opaco = !!foto && !!cfg?.opaco;
   const scale = cfg?.taglia ?? 1;
   return (
     <div className={`relative ${className}`} style={{ width: size }}>
@@ -162,8 +165,8 @@ export function AvatarStage({ pet, size, controls, className = "", bubble = true
         <span className={`absolute inset-0 origin-bottom ${!anim && interattivo ? "animate-float" : ""}`}
           style={{ animation: anim ? `${anim} ${anim === "pv-breathe" ? "3.2s" : anim === "pv-hop3" ? "1.6s" : "0.9s"} ease-in-out ${anim === "pv-breathe" ? "infinite" : "1"}` : undefined }}>
           <span className="absolute inset-0 origin-bottom" style={{ transform: `scale(${scale})` }}>
-            <img src={src} alt="" draggable={false} style={{ filter: flt || undefined }} className="absolute inset-0 h-full w-full object-contain drop-shadow-[0_14px_18px_rgba(0,0,0,.5)]" />
-            {interattivo && posa === "idle" && <Accessorio sp={sp} id={cfg!.accessorio} />}
+            <img src={src} alt="" draggable={false} style={{ filter: flt || undefined }} className={`absolute inset-0 h-full w-full object-contain drop-shadow-[0_14px_18px_rgba(0,0,0,.5)] ${opaco ? "[mask-image:radial-gradient(closest-side,#000_72%,transparent)]" : ""}`} />
+            {interattivo && (posa === "idle" || !!foto) && <Accessorio sp={sp} id={cfg!.accessorio} foto={!!foto} />}
           </span>
         </span>
         <Fx kind={fx.kind} k={fx.k} />

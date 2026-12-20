@@ -86,7 +86,7 @@ export function FloatingAvatar() {
   }, []);
   const p = a.pet;
   const v = a.s.view;
-  const show = a.s.role === "owner" && !!p.avatar && p.specie !== "altro" && !a.s.sheet && !a.s.call
+  const show = a.s.role === "owner" && !!p.avatar && (p.specie !== "altro" || !!p.avatar.img) && !a.s.sheet && !a.s.call
     && ["home", "pet", "servizi", "reward", "social", "altro", "piani", "professionista"].includes(v)
     && !(v === "home" && hero) && !(v === "pet" && (a.s.seg.pet ?? "profilo") === "profilo");
   if (!show) return null;
