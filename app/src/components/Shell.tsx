@@ -2,13 +2,15 @@
 // Lovable può ridisegnarla; vanno mantenuti i data-t e le chiamate alle azioni di useApp().
 import { useEffect, useState, type ReactNode } from "react";
 import { useApp, type Role } from "@/lib/store";
-import { PROFESSIONISTI } from "@/data/sample";
+import { PROFESSIONISTI, PRO_TIPI } from "@/data/sample";
 import { avatarOf } from "@/lib/avatars";
-import { Icon, Initials, PetAvatar, Badge } from "./ui";
+import { Icon, Initials, PetAvatar, Badge, Item } from "./ui";
 import { DemoSheet } from "./DemoSheet";
+import { AvatarStage } from "./Avatar";
 
+// Proprietario: a sinistra la cura (Home, Pet, Servizi), al centro l'AI, a destra l'ingaggio (Reward, Social) e Altro.
 export const NAV: Record<Role, [string, string, string, boolean?][]> = {
-  owner: [["home", "Home", "house"], ["pet", "Pet", "paw-print"], ["ai", "AI Guida", "sparkles", true], ["servizi", "Servizi", "stethoscope"], ["altro", "Altro", "ellipsis"]],
+  owner: [["home", "Home", "house"], ["pet", "Pet", "paw-print"], ["servizi", "Servizi", "stethoscope"], ["ai", "AI Guida", "sparkles", true], ["reward", "Reward", "trophy"], ["social", "Social", "users"], ["altro", "Altro", "ellipsis"]],
   pro: [["dash", "Dashboard", "layout-dashboard"], ["richieste", "Richieste", "inbox"], ["agenda", "Agenda", "calendar-days"], ["vetrina", "Vetrina", "badge-check"], ["altro", "Altro", "ellipsis"]],
   biz: [["dash", "Dashboard", "layout-dashboard"], ["insight", "Insight", "chart-column"], ["powered", "Powered by", "plug"], ["campagne", "Campagne", "megaphone"], ["altro", "Altro", "ellipsis"]],
 };
@@ -21,8 +23,31 @@ export const Phone = ({ children }: { children: ReactNode }) => (
   </div>
 );
 
+const ROLE_ICON: Record<Role, string> = { owner: "paw-print", pro: "stethoscope", biz: "building-2" };
+// Cambio profilo sempre a portata di mano: serve a chi prova la beta e vuole vedere tutti e tre i lati.
+export function RoleSheet() {
+  const a = useApp();
+  const pick = (r: Role) => {
+    a.closeSheet();
+    if (r === "pro") return a.go("pro-tipo", {}, false);
+    a.setRole(r);
+  };
+  return (
+    <div>
+      <b className="font-display text-lg font-semibold">Cambia profilo</b>
+      <p className="text-[12.5px] text-mute">Nella beta puoi passare liberamente da un lato all'altro.</p>
+      <div className="mt-3">
+        <Item icon="paw-print" title="Ho un animale" sub={a.s.role === "owner" ? "Il profilo che stai usando" : "Proprietario"} t="profilo:owner" onClick={() => pick("owner")} />
+        <Item icon="stethoscope" title="Sono un professionista" sub={a.s.role === "pro" ? `Ora: ${PRO_TIPI.find((x) => x.id === a.s.proTipo)?.nome}` : "Scegli la tua professione"} t="profilo:pro" onClick={() => pick("pro")} />
+        <Item icon="building-2" title="Sono un'azienda" sub={a.s.role === "biz" ? "Il profilo che stai usando" : "Partner commerciale"} t="profilo:biz" onClick={() => pick("biz")} />
+        <Item icon="house" title="Schermata iniziale" sub="Torna alla scelta del profilo" t="profilo:inizio" onClick={() => { a.closeSheet(); a.resetRole(); }} />
+      </div>
+    </div>
+  );
+}
+
 export function TopBar({ title, sub, back }: { title: string; sub?: string; back?: boolean }) {
-  const { s, back: goBack, openSheet, petSegTo } = useTopActions();
+  const { s, back: goBack, openSheet, petSegTo, roles } = useTopActions();
   return (
     <div className="flex min-h-[62px] items-center gap-2.5 px-[18px] pb-2 pt-[18px]">
       {back && (
@@ -38,24 +63,51 @@ export function TopBar({ title, sub, back }: { title: string; sub?: string; back
       {s.role === "owner" && s.view === "home" && (
         <button type="button" data-t="home-campanella" onClick={petSegTo} aria-label="Promemoria" className="grid h-10 w-10 place-items-center rounded-xl border border-line bg-card"><Icon name="bell" /></button>
       )}
+      {s.role && (
+        <button type="button" data-t="cambia-profilo" onClick={roles} aria-label="Cambia profilo" className="flex h-10 items-center gap-0.5 rounded-xl border border-line bg-card px-2"><Icon name={ROLE_ICON[s.role]} className="h-[18px] w-[18px]" /><Icon name="chevron-down" className="h-3.5 w-3.5 text-dim" /></button>
+      )}
     </div>
   );
 }
 // piccole azioni della barra in alto, separate per tenere TopBar solo grafica
 function useTopActions() {
   const a = useApp();
-  return { s: a.s, back: a.back, openSheet: () => a.openSheet(<DemoSheet />), petSegTo: () => { a.setSeg("pet", "promemoria"); a.tab("pet"); } };
+  return { s: a.s, back: a.back, openSheet: () => a.openSheet(<DemoSheet />), petSegTo: () => { a.setSeg("pet", "promemoria"); a.tab("pet"); }, roles: () => a.openSheet(<RoleSheet />) };
+}
+
+// Avatar fisso in basso a destra: resta lì mentre si scorre e reagisce ai tocchi. Tenendo premuto si apre l'editor.
+export function FloatingAvatar() {
+  const a = useApp();
+  const [hero, setHero] = useState(false);
+  useEffect(() => {
+    const h = (e: Event) => setHero((e as CustomEvent<boolean>).detail);
+    window.addEventListener("pv-hero", h);
+    return () => window.removeEventListener("pv-hero", h);
+  }, []);
+  const p = a.pet;
+  const v = a.s.view;
+  const show = a.s.role === "owner" && !!p.avatar && p.specie !== "altro" && !a.s.sheet && !a.s.call
+    && ["home", "pet", "servizi", "reward", "social", "altro", "piani", "professionista"].includes(v)
+    && !(v === "home" && hero) && !(v === "pet" && (a.s.seg.pet ?? "profilo") === "profilo");
+  if (!show) return null;
+  return (
+    <div className="pointer-events-none absolute bottom-[86px] right-2 z-[6]">
+      <div className="pointer-events-auto"><AvatarStage pet={p} size={78} bubbleRight t="avatar-fisso" onLongPress={() => a.go("avatar")} /></div>
+    </div>
+  );
 }
 
 export function BottomNav() {
   const { s, tab } = useApp();
   if (!s.role) return null;
+  const items = NAV[s.role];
+  const sette = items.length === 7;
   return (
-    <nav className="absolute inset-x-2.5 bottom-2.5 z-10 grid h-[70px] grid-cols-5 items-center rounded-3xl border border-line bg-[#121019ee] backdrop-blur-md">
-      {NAV[s.role].map(([id, label, icon, mid]) => (
+    <nav className={`absolute inset-x-2 bottom-2.5 z-10 grid h-[70px] items-center rounded-3xl border border-line bg-[#121019ee] backdrop-blur-md ${sette ? "grid-cols-7" : "grid-cols-5"}`}>
+      {items.map(([id, label, icon, mid]) => (
         <button key={id} type="button" data-t={`menu:${id}`} onClick={() => tab(id)} aria-label={label}
-          className={`flex min-h-14 flex-col items-center gap-0.5 py-2 text-[10.5px] ${s.tab === id ? "text-vio2" : "text-dim"}`}>
-          {mid ? <span className="-mt-7 grid h-[54px] w-[54px] place-items-center rounded-[18px] bg-brand text-white shadow-[0_8px_24px_#a855f766]"><Icon name={icon} className="h-6 w-6" /></span> : <Icon name={icon} />}
+          className={`flex min-h-14 min-w-0 flex-col items-center gap-0.5 py-2 ${sette ? "text-[9.5px]" : "text-[10.5px]"} ${s.tab === id ? "text-vio2" : "text-dim"}`}>
+          {mid ? <span className="-mt-7 grid h-[52px] w-[52px] place-items-center rounded-[18px] bg-brand text-white shadow-[0_8px_24px_#a855f766]"><Icon name={icon} className="h-6 w-6" /></span> : <Icon name={icon} />}
           {!mid && <span>{label}</span>}
           {!mid && s.tab === id && <i className="h-1 w-1 rounded-full bg-vio2" />}
         </button>

@@ -5,16 +5,19 @@ import { avatarOf } from "@/lib/avatars";
 import { euro } from "@/lib/format";
 import { useApp, type Msg } from "@/lib/store";
 import { track } from "@/lib/tracking";
-import { LV } from "@/lib/triage";
+import { FLOWS, LV } from "@/lib/triage";
+import { OBIETTIVI } from "@/lib/rewards";
 import { Button, Chip, Chips, GradText, H2, Icon, LevelBadge, PetFigure } from "@/components/ui";
 
-const PROVE = ["Zoppica da ieri", "Ha vomitato due volte", "Si gratta le orecchie", "Quanto deve mangiare?", "Piange quando esco di casa"];
+const PROVE = ["Si spaventa se sente abbaiare altri cani", "Come lo faccio giocare in casa?", "Ogni quanto va spazzolato?", "Quanto deve mangiare?", "Piange quando esco di casa", "Zoppica da ieri", "Ha vomitato due volte"];
 
 function Result({ m, i }: { m: Extract<Msg, { who: "res" }>; i: number }) {
   const a = useApp();
   const lv = m.level;
   const cat = lv ? "vet" : m.cat;
   const pro = PROFESSIONISTI.find((x) => x.cat === cat && x.specie.includes(a.pet.specie)) ?? PROFESSIONISTI.find((x) => x.cat === cat) ?? PROFESSIONISTI[0];
+  const flow = FLOWS.find((f) => f.info && f.cat === m.cat && f.adv.info?.[0] === m.advice[0]);
+  const ob = flow?.obiettivo ? OBIETTIVI.find((o) => o.id === flow.obiettivo && o.specie.includes(a.pet.specie)) : undefined;
   const book = (mode: string) => a.go("prenota", { id: pro.id, mode, triage: 1, day: 0 });
   return (
     <div className="rounded-[18px] border border-line bg-[linear-gradient(180deg,#1d1a2c,#15131f)] p-3.5">
@@ -38,6 +41,7 @@ function Result({ m, i }: { m: Extract<Msg, { who: "res" }>; i: number }) {
           </>
         )}
         {!lv && <Button variant="grad" t="triage-esperto" onClick={() => a.go("professionista", { id: pro.id })}><Icon name="user-round" /> Parla con un esperto: {pro.nome}</Button>}
+        {!lv && ob && <Button variant="ghost" t="triage-obiettivo" onClick={() => { if (a.rw.obiettivo !== ob.id && ob.specie.includes(a.pet.specie)) { a.rwObiettivo(ob.id, a.pet.specie); a.toast(`Nuovo obiettivo Reward: ${ob.nome}`); } a.tab("reward"); }}><Icon name="target" /> {a.rw.obiettivo === ob.id ? "Vai al tuo percorso Reward" : `Fanne un obiettivo: ${ob.nome.toLowerCase()}`}</Button>}
       </div>
       <Button small variant="ghost" className="mt-2 w-full" t="triage-salva" onClick={() => { a.saveTriage(i); if (!m.saved) a.toast("Esito salvato nel libretto"); }}>
         <Icon name={m.saved ? "check" : "file-text"} /> {m.saved ? "Salvato nel libretto" : "Salva nel libretto"}
@@ -60,7 +64,7 @@ export default function AIGuide() {
     <>
       <div className="flex items-start gap-2.5 rounded-xl2 border border-line bg-card p-3.5 text-[12.5px] text-mute">
         <Icon name="info" className="h-5 w-5 flex-none text-dim" />
-        <span>PetVerse orienta, non fa diagnosi. In emergenza contatta subito il tuo veterinario. In questa beta le risposte sono simulate: la versione definitiva userà una base di conoscenza veterinaria e nutrizionale specialistica.</span>
+        <span>Chiedi di salute, comportamento, alimentazione, gioco e cura. PetVerse orienta, non fa diagnosi: in emergenza contatta subito il tuo veterinario. In questa beta le risposte sono simulate; la versione definitiva userà una base di conoscenza veterinaria, nutrizionale e comportamentale specialistica.</span>
       </div>
 
       {!a.s.chat.length ? (
@@ -68,7 +72,7 @@ export default function AIGuide() {
           <div className="mb-2.5 mt-5 text-center">
             <PetFigure av={avatarOf(a.pet)} size={130} className="mx-auto" />
             <h2 className="mb-0.5 mt-2.5 font-display text-xl font-semibold"><GradText>AI Guida</GradText></h2>
-            <p className="text-[12.5px] text-mute">Il tuo assistente, sempre al fianco di {a.pet.nome}.</p>
+            <p className="text-[12.5px] text-mute">Il tuo assistente per la vita con {a.pet.nome}: non solo quando sta male.</p>
           </div>
           <H2>Prova a chiedere</H2>
           <Chips>{PROVE.map((q) => <Chip key={q} t={`ai-prova:${q}`} onClick={() => send(q)}>{q}</Chip>)}</Chips>

@@ -1,11 +1,13 @@
-// PROFILO DEL PET: profilo, libretto, promemoria, social — grafica libera per Lovable.
-import { EVENTI, LIBRETTO } from "@/data/sample";
-import { avatarOf } from "@/lib/avatars";
-import { dt, dtl, rid, tra } from "@/lib/format";
+// PROFILO DEL PET: profilo con avatar, libretto, promemoria — grafica libera per Lovable.
+// Il social è ora una voce del menu in basso (Social.tsx).
+import { LIBRETTO } from "@/data/sample";
+import { baseOf } from "@/lib/avatars";
+import { dt, rid, tra } from "@/lib/format";
 import { useApp } from "@/lib/store";
 import { track } from "@/lib/tracking";
 import { LV } from "@/lib/triage";
-import { Button, Card, Chip, Chips, H2, Icon, Item, LevelBadge, PetAvatar, PetFigure, Ring, Seg, WeightChart } from "@/components/ui";
+import { AvatarStage } from "@/components/Avatar";
+import { Badge, Button, Card, Chip, Chips, H2, Icon, Item, LevelBadge, PetFigure, Seg, WeightChart } from "@/components/ui";
 
 export default function Pet() {
   const a = useApp();
@@ -32,14 +34,17 @@ export default function Pet() {
 
   return (
     <>
-      <Seg value={seg} t="pet-seg" onChange={(v) => a.setSeg("pet", v)} options={[["profilo", "Profilo"], ["libretto", "Libretto"], ["promemoria", "Promemoria"], ["social", "Social"]]} />
+      <Seg value={seg} t="pet-seg" onChange={(v) => a.setSeg("pet", v)} options={[["profilo", "Profilo"], ["libretto", "Libretto"], ["promemoria", "Promemoria"]]} />
 
       {seg === "profilo" && (
         <>
           <div className="text-center">
-            <PetFigure av={avatarOf(p)} size={180} className="mx-auto -mb-2" />
+            {p.avatar
+              ? <div className="flex justify-center"><AvatarStage pet={p} size={200} controls t="avatar-pet" onLongPress={() => a.go("avatar")} /></div>
+              : <PetFigure av={baseOf(p)} size={170} className="mx-auto -mb-2" />}
             <h2 className="mb-1 mt-2.5 font-display text-[22px] font-semibold">{p.nome}</h2>
-            <Chips className="justify-center">{[p.razza, p.eta, `${p.peso} kg`, p.sesso].filter(Boolean).map((x) => <Chip key={x}>{x}</Chip>)}</Chips>
+            <Chips className="justify-center">{[p.razza, p.eta, p.peso !== "-" ? `${p.peso} kg` : "", p.sesso].filter(Boolean).map((x) => <Chip key={x}>{x}</Chip>)}</Chips>
+            <Button small variant={p.avatar ? "ghost" : "grad"} className="mx-auto mt-3" t="pet-avatar" onClick={() => a.go("avatar")}><Icon name="wand" /> {p.avatar ? "Modifica l'avatar" : "Crea il suo avatar"}</Button>
           </div>
           <H2>Le sue esigenze</H2>
           {a.s.esigenze.map((e) => (
@@ -54,6 +59,9 @@ export default function Pet() {
           ))}
           <Button className="mt-3" t="esigenza-aggiungi" onClick={addEsigenza}><Icon name="plus" /> Aggiungi esigenza</Button>
           <Button variant="ghost" className="mt-2.5" t="pet-modifica" onClick={() => a.go("onboarding")}>Modifica il profilo</Button>
+          <Button variant="ghost" className="mt-2.5" t="pet-altro-animale" onClick={() => (a.premium ? a.toast("Nella versione reale aggiungi qui il secondo animale, con il suo profilo e il suo avatar.") : avanzato("piu-animali"))}>
+            <Icon name="plus" /> Aggiungi un altro animale {!a.premium && <Badge>Avanzato</Badge>}
+          </Button>
         </>
       )}
 
@@ -72,7 +80,14 @@ export default function Pet() {
           {a.s.triageSalvati.length
             ? a.s.triageSalvati.map((t, i) => <Item key={i} icon="sparkles" title={t.level ? LV[t.level].t : "Consiglio dell'AI"} sub={dt(t.at)} right={<LevelBadge level={t.level} />} />)
             : <p className="text-[12.5px] text-mute">Nessun esito salvato. Dopo un triage puoi salvarlo qui con un tocco.</p>}
-          <Button variant="ghost" className="mt-3" t="libretto-condividi" onClick={() => avanzato("condividi-libretto")}><Icon name="share-2" /> Condividi il libretto con il veterinario</Button>
+          <Button variant="ghost" className="mt-3" t="libretto-condividi" onClick={() => (a.premium ? a.openSheet(
+            <div>
+              <b className="font-display text-lg font-semibold">Libretto condiviso</b>
+              <p className="text-[12.5px] text-mute">Il veterinario vede vaccini, visite, peso ed esiti del triage che scegli di condividere, e può aggiungere le sue note. Tu vedi la tua parte, lui la sua.</p>
+              <Card className="mt-3 flex items-center gap-3"><Icon name="qr-code" className="h-10 w-10" /><div className="flex-1 text-[12.5px]"><b>Mostra il codice in ambulatorio</b><div className="text-mute">Valido 24 ore · simulazione</div></div></Card>
+              <Button variant="grad" className="mt-3" t="libretto-condiviso" onClick={() => { track("answer", "libretto-condiviso", { val: "si" }); a.closeSheet(); a.toast("Libretto condiviso con la Dr.ssa Ferri (simulazione)"); }}>Condividi con la Dr.ssa Ferri</Button>
+            </div>,
+          ) : avanzato("condividi-libretto"))}><Icon name="share-2" /> Condividi il libretto con il veterinario {!a.premium && <Badge>Avanzato</Badge>}</Button>
         </>
       )}
 
@@ -84,29 +99,10 @@ export default function Pet() {
               right={<Icon name={r.off ? "bell-off" : "bell"} className={`h-5 w-5 ${r.off ? "text-dim" : ""}`} />} />
           ))}
           <Button className="mt-3" t="promemoria-aggiungi" onClick={addPromemoria}><Icon name="plus" /> Aggiungi promemoria</Button>
-          <H2>Progressi</H2>
-          <Card className="flex items-center gap-3"><Ring pct={75} size={84} /><div className="flex-1 text-[12.5px] text-mute">Obiettivo settimanale di attività raggiunto al 75%. Gli obiettivi si adattano a specie, razza ed età.</div></Card>
+          <Item icon="trophy" title="Obiettivi e attività della settimana" sub="Sono nel percorso Reward, su misura per specie, razza ed età" t="promemoria-reward" onClick={() => a.tab("reward")} />
         </>
       )}
 
-      {seg === "social" && (() => {
-        const pre = EVENTI.filter((e) => a.s.preiscritto.includes(e.id));
-        return (
-          <>
-            <Card className="flex items-center gap-3">
-              <PetAvatar av={avatarOf(p)} size={60} />
-              <div className="flex-1"><b>@{p.nome.toLowerCase().replace(/\s+/g, "")}.{p.razza.split(" ")[0].toLowerCase()}</b><div className="text-[12.5px] text-mute">Profilo social del pet · visibile solo nella community</div></div>
-            </Card>
-            <div className="mt-2.5 grid grid-cols-2 gap-2.5">
-              <Card><b className="block font-display text-[22px] font-semibold">{pre.length}</b><span className="text-[12.5px] text-mute">Eventi a cui partecipa</span></Card>
-              <Card><b className="block font-display text-[22px] font-semibold">0</b><span className="text-[12.5px] text-mute">Amici a quattro zampe</span></Card>
-            </div>
-            <H2>Eventi in programma</H2>
-            {pre.length ? pre.map((e) => <Item key={e.id} icon={e.icon} title={e.titolo} sub={`${dtl(e.data)} · ${e.luogo}`} />) : <p className="text-[12.5px] text-mute">Nessuna preiscrizione. Gli eventi sono in Servizi.</p>}
-            <Button variant="ghost" className="mt-3" t="social-amici" onClick={() => avanzato("trova-amici")}><Icon name="users" /> Trova amici nella tua zona</Button>
-          </>
-        );
-      })()}
     </>
   );
 }

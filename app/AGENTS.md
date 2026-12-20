@@ -24,4 +24,8 @@ Tema scuro, viola `#7C3AED` / `#A855F7`, rosa `#DB2777` / `#FF3EA5`, corallo `#F
 
 ## Avatar
 
-Gli avatar si caricano in automatico da `src/assets/avatars/` in base al nome del file (`shiba-inu.png`, `maine-coon.png`, `gatto.png`…): vedi `src/lib/avatars.ts`. Per cambiarli basta sostituire o aggiungere file, senza toccare il codice.
+Le pose dell'avatar sono in `src/assets/avatar3d/` con nome `specie-posa.webp` (per esempio `cane-idle`, `gatto-riposo`, `coniglio-gioco`; per il cane anche `cane-bandana`, `cane-coroncina`, `cane-medaglia`). Si caricano in automatico: per migliorare una posa basta sostituire il file con uno nuovo con sfondo trasparente. Le reazioni sono definite in `src/components/Avatar.tsx`. Le regole di stile sono nel documento 01 di Olimpia: Soft Cartoon 3D, un accessorio alla volta, muso sempre visibile, niente tristezza o rimproveri, suoni brevi e disattivabili.
+
+## Reward
+
+Le regole del programma sono in `src/lib/rewards.ts`: i valori in `CONFIG` sono parametri di prova da validare e si cambiano solo lì.

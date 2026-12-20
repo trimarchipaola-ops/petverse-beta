@@ -49,6 +49,8 @@ export function Booking() {
   const pr = a.s.params;
   const p = PROFESSIONISTI.find((x) => x.id === pr.id) ?? PROFESSIONISTI[0];
   const mode = (pr.mode as Modo) ?? "video";
+  const sconto = a.premium && mode !== "studio" ? 0.15 : 0;
+  const tot = Math.round((p.prezzi[mode] ?? 0) * (1 - sconto) * 100) / 100;
   const day = Number(pr.day ?? 0);
   const setP = (k: string, v: string | number) => a.up((c) => ({ params: { ...c.params, [k]: v } }));
   return (
@@ -64,7 +66,7 @@ export function Booking() {
         {pr.triage ? <div className="flex items-center gap-2"><Icon name="sparkles" className="h-4 w-4" />Esito del triage con le risposte date all'AI</div> : null}
         <div className="flex items-center gap-2 text-mute"><Icon name="lock" className="h-4 w-4" />Nessun tuo dato di contatto finché non confermi</div>
       </Card>
-      <Card className="mt-3.5 flex items-center"><span className="flex-1">Totale</span><b className="font-display text-xl font-semibold">{euro(p.prezzi[mode])}</b></Card>
+      <Card className="mt-3.5 flex items-center"><span className="flex-1">Totale{sconto ? <span className="block text-[12px] text-mute">Sconto Avanzato del 15% sui teleconsulti</span> : null}</span>{sconto ? <s className="mr-2 text-mute">{euro(p.prezzi[mode])}</s> : null}<b className="font-display text-xl font-semibold">{String(tot).replace(".", ",")} €</b></Card>
       <Button variant="grad" className="mt-3.5" t="prenota-conferma" disabled={!pr.slot}
         onClick={() => { track("answer", "prenotazione", { val: `${p.id}/${mode}` }); a.go("prenotato", { ...pr }, false); }}>
         {pr.slot ? "Invia la richiesta" : "Scegli un orario"}

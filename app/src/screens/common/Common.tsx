@@ -13,7 +13,7 @@ export function CommonMore() {
     <>
       <Item icon="message-square-heart" title="Lascia un commento" sub="Ci aiuta a migliorare la beta" t="altro:commento" onClick={() => a.go("commento")} />
       <Item icon="info" title="Info sulla beta" sub="Cosa registriamo e cosa no" t="altro:info" onClick={() => a.go("info")} />
-      <Item icon="presentation" title="Modalità dimostrativa" sub="Percorso guidato per la presentazione" t="altro:demo" onClick={() => { a.up({ demo: true }); a.openSheet(<DemoSheet />); }} />
+      <Item icon="presentation" title="Modalità dimostrativa" sub="Percorso guidato per la presentazione" t="altro:demo" onClick={() => { if (!a.s.demo) a.startDemo(); a.openSheet(<DemoSheet />); }} />
       <Item icon="repeat" title="Cambia profilo" sub="Proprietario, professionista o azienda" t="altro:cambia-profilo" onClick={a.resetRole} />
     </>
   );
@@ -23,8 +23,10 @@ export function Info() {
   const blocks: [string, string][] = [
     ["Che cos'è questa beta", "Una versione dimostrativa di PetVerse, in fase di validazione con proprietari, professionisti e aziende. Professionisti, prezzi, eventi e numeri sono di esempio."],
     ["Cosa registriamo", "In forma anonima: le schermate che apri, quanto ci resti e i pulsanti che tocchi, più le risposte che scegli di dare (per esempio quanto pagheresti un servizio). Ogni visita ha un codice casuale che non è collegato a te."],
-    ["Cosa non registriamo", "Nome, email, telefono, posizione. Il testo che scrivi all'AI non viene salvato: registriamo solo il tipo di domanda e il livello di urgenza."],
-    ["L'intelligenza artificiale", "In questa beta le risposte dell'AI sono simulate. La versione definitiva userà una base di conoscenza veterinaria e nutrizionale specialistica. PetVerse orienta e non sostituisce il veterinario."],
+    ["Cosa non registriamo", "Nome, email, telefono, posizione. Il testo che scrivi all'AI non viene salvato: registriamo solo il tipo di domanda e il livello di urgenza. Le foto per l'avatar restano sul tuo telefono: non vengono caricate."],
+    ["L'intelligenza artificiale", "In questa beta le risposte dell'AI sono simulate. La versione definitiva userà una base di conoscenza veterinaria, nutrizionale e comportamentale specialistica. PetVerse orienta e non sostituisce il veterinario."],
+    ["Cosa è simulato", "La generazione dell'avatar dalle foto (qui prende solo il colore del mantello), foto in app, GPS, QR agli eventi, acquisti confermati dai partner, pagamenti e piani, chat e videochiamate. Le regole del percorso Reward invece funzionano davvero, con parametri di prova."],
+    ["Le reazioni dell'avatar", "Sono un modo per giocare con il proprio animale: non rappresentano il suo stato di salute."],
   ];
   return <div className="space-y-2.5">{blocks.map(([t, d]) => <Card key={t}><b>{t}</b><p className="mt-1 text-[12.5px] text-mute">{d}</p></Card>)}</div>;
 }
@@ -49,7 +51,7 @@ export function Feedback() {
         ))}
       </div>
       <Field label="Cosa ti è piaciuto, cosa manca, cosa useresti davvero?">
-        <Chips>{["Il triage", "Il libretto", "I promemoria", "I teleconsulti", "Gli eventi", "Manca qualcosa"].map((c) => (
+        <Chips>{["L'avatar", "Il percorso Reward", "Il social", "L'AI Guida", "Il libretto", "I teleconsulti", "Gli eventi", "Manca qualcosa"].map((c) => (
           <Chip key={c} on={chips.includes(c)} t={`feedback-tema:${c}`} onClick={() => setChips((x) => (x.includes(c) ? x.filter((y) => y !== c) : [...x, c]))}>{c}</Chip>
         ))}</Chips>
       </Field>
@@ -62,8 +64,8 @@ export function Feedback() {
 export function PartnerModel() {
   return (
     <div className="space-y-2.5">
-      <Card><b>Per i professionisti</b><ul className="mt-1 list-disc pl-[18px] text-[12.5px] text-mute"><li>Iscrizione e vetrina gratuite.</li><li>Ricevi richieste già filtrate dal triage, con profilo del pet e risposte.</li><li>Paghi solo i contatti qualificati, oppure una piccola percentuale sui teleconsulti fatti in app.</li><li>Agenda, chat e videochiamata incluse.</li></ul></Card>
-      <Card><b>Per le aziende</b><ul className="mt-1 list-disc pl-[18px] text-[12.5px] text-mute"><li>Licenza dell'AI sul proprio sito («Powered by PetVerse»).</li><li>Insight di mercato su dati aggregati e anonimi.</li><li>Campagne informative mirate, mai dentro i consigli del triage.</li><li>Sponsorizzazione di eventi della community.</li></ul></Card>
+      <Card><b>Per i professionisti</b><ul className="mt-1 list-disc pl-[18px] text-[12.5px] text-mute"><li>Iscrizione e vetrina gratuite, con dashboard diverse per veterinari, toelettatori, educatori, pensioni e pet sitter.</li><li>Ricevi richieste già filtrate dal triage o riassunte dall'AI, con profilo del pet e risposte; puoi accettarle o proporre un'altra data.</li><li>Formule in valutazione: pagare solo i contatti qualificati, oppure un piano Avanzato con teleconsulti, agenda, chat e video.</li><li>Per i veterinari: libretti condivisi dai proprietari, con note visibili solo a te.</li></ul></Card>
+      <Card><b>Per le aziende</b><ul className="mt-1 list-disc pl-[18px] text-[12.5px] text-mute"><li>Licenza dell'AI sul proprio sito («Powered by PetVerse»), con prezzo per fasce.</li><li>Insight di mercato su dati aggregati e anonimi.</li><li>Campagne mirate definite nell'accordo, con risultati in tempo reale.</li><li>Campagne nel programma Rewards: challenge, premi, prove prodotto.</li><li>Sponsorizzazione di eventi della community.</li></ul></Card>
       <Note>Prezzi e formule in definizione: la beta serve anche a capire quali hanno valore per te.</Note>
     </div>
   );

@@ -50,6 +50,9 @@ export default function Services() {
                   <b className="block text-sm">{p.nome}</b>
                   <span className="block text-[12.5px] text-mute">{p.ruolo}</span>
                   <span className="block text-[12.5px] text-[#d8c4ff]">{km(p.km)} · da {euro(Math.min(...(Object.values(p.prezzi) as number[])))}{p.unita ? `/${p.unita}` : ""} · {p.disponibile}</span>
+                  {p.cat === "toel" && <span className="mt-1 inline-flex"><Badge>{a.premium ? "-20%" : "-10%"} con i Reward</Badge></span>}
+                  {p.cat === "comp" && <span className="mt-1 inline-flex"><Badge>Prima lezione di prova gratuita</Badge></span>}
+                  {a.premium && (p.prezzi.chat || p.prezzi.video) && p.cat !== "toel" && <span className="ml-1 mt-1 inline-flex"><Badge>-15% teleconsulti</Badge></span>}
                 </span>
                 <Icon name="chevron-right" className="h-5 w-5 text-dim" />
               </button>

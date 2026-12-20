@@ -6,7 +6,9 @@ import {
   ChevronRight, CirclePlus, Clock, Copy, Crown, Dog, Ellipsis, Euro, FileText, Footprints, GraduationCap, HeartHandshake, House, Inbox, Info,
   LayoutDashboard, Lock, Megaphone, MessageCircle, MessageSquareHeart, Mic, PawPrint, Phone, PhoneOff, Play, Plug, Plus, Presentation, Rabbit,
   RefreshCw, Repeat, ScanLine, Scissors, Send, Share2, Shield, ShieldCheck, ShieldPlus, Soup, Sparkles, Star, Stethoscope, Sun, Syringe,
-  TrendingUp, UserRound, Users, Video, X, type LucideIcon,
+  TrendingUp, UserRound, Users, Video, X, Trophy, Gift, Pause, Snowflake, MapPin, Search, Heart, Volume2, VolumeX, UserPlus, Image, Upload,
+  WandSparkles, QrCode, Receipt, ShoppingBag, Navigation, Target, Award, Medal, CalendarClock, Hand, Hourglass, Eye, EyeOff, RotateCcw, Timer,
+  PartyPopper, Moon, Smile, Globe, ChevronDown, Newspaper, CircleCheck, CircleDashed, Layers, type LucideIcon,
 } from "lucide-react";
 import type { Livello } from "@/data/sample";
 import { iniziali } from "@/lib/format";
@@ -22,7 +24,11 @@ const ICONS: Record<string, LucideIcon> = {
   plus: Plus, presentation: Presentation, rabbit: Rabbit, "refresh-cw": RefreshCw, repeat: Repeat, "scan-line": ScanLine, scissors: Scissors,
   send: Send, "share-2": Share2, shield: Shield, "shield-check": ShieldCheck, "shield-plus": ShieldPlus, soup: Soup, sparkles: Sparkles,
   star: Star, stethoscope: Stethoscope, sun: Sun, syringe: Syringe, "trending-up": TrendingUp, "user-round": UserRound, users: Users,
-  video: Video, x: X,
+  video: Video, x: X, trophy: Trophy, gift: Gift, pause: Pause, snowflake: Snowflake, "map-pin": MapPin, search: Search, heart: Heart,
+  "volume-2": Volume2, "volume-x": VolumeX, "user-plus": UserPlus, image: Image, upload: Upload, wand: WandSparkles, "qr-code": QrCode,
+  receipt: Receipt, "shopping-bag": ShoppingBag, navigation: Navigation, target: Target, award: Award, medal: Medal, "calendar-clock": CalendarClock,
+  hand: Hand, hourglass: Hourglass, eye: Eye, "eye-off": EyeOff, "rotate-ccw": RotateCcw, timer: Timer, party: PartyPopper, moon: Moon, smile: Smile,
+  globe: Globe, "chevron-down": ChevronDown, newspaper: Newspaper, "circle-check": CircleCheck, "circle-dashed": CircleDashed, layers: Layers,
 };
 
 export function Icon({ name, className = "h-5 w-5" }: { name: string; className?: string }) {
@@ -113,18 +119,18 @@ export const PetAvatar = ({ av, size = 56, className, ring }: { av: Av; size?: n
     <span className="relative grid h-full w-full place-items-center overflow-hidden rounded-full bg-[radial-gradient(circle_at_50%_40%,#7c3aed_0,#3b1d75_55%,#1a1030_100%)]">
       {av.fit === "portrait"
         ? <img src={av.src} alt="" className="h-full w-full object-cover" />
-        : <img src={av.src} alt="" className="h-[92%] w-[92%] translate-y-[4%] object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,.45)]" />}
+        : <img src={av.src} alt="" style={{ filter: av.filter || undefined }} className="h-[90%] w-[90%] translate-y-[6%] object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,.45)]" />}
     </span>
   </span>
 );
-// figura intera del pet su alone viola, per le schermate "hero"
+// figura intera del pet su alone viola, per le schermate "hero" (statica: l'avatar interattivo è in Avatar.tsx)
 export const PetFigure = ({ av, size = 150, className }: { av: Av; size?: number; className?: string }) => (
   <span style={{ width: size, height: size }} className={cx("relative grid flex-none place-items-center", className)}>
     <span className="absolute inset-[8%] rounded-full bg-[radial-gradient(circle,#a855f7aa_0,#7c3aed55_45%,transparent_70%)] blur-md" />
     <span className="absolute bottom-[6%] h-[10%] w-[55%] rounded-[50%] bg-black/50 blur-md" />
     {av.fit === "portrait"
       ? <img src={av.src} alt="" className="absolute inset-[7%] h-[86%] w-[86%] rounded-full object-cover ring-2 ring-vio2/60" />
-      : <img src={av.src} alt="" className="absolute inset-0 h-full w-full animate-float object-contain drop-shadow-[0_14px_18px_rgba(0,0,0,.5)]" />}
+      : <img src={av.src} alt="" style={{ filter: av.filter || undefined }} className="absolute inset-[4%] h-[92%] w-[92%] animate-float object-contain drop-shadow-[0_14px_18px_rgba(0,0,0,.5)]" />}
   </span>
 );
 export const Initials = ({ name, size = 52 }: { name: string; size?: number }) => (
@@ -169,6 +175,19 @@ export function WeightChart({ pts }: { pts: [string, number][] }) {
         </g>
       ))}
     </svg>
+  );
+}
+
+export const Progress = ({ value, max, className }: { value: number; max: number; className?: string }) => (
+  <span className={cx("block h-2 overflow-hidden rounded-full bg-[#24213a]", className)}><i className="block h-full rounded-full bg-brand transition-all" style={{ width: `${Math.min(100, (value / Math.max(1, max)) * 100)}%` }} /></span>
+);
+
+export function Toggle({ on, onChange, label, sub, t }: { on: boolean; onChange: (v: boolean) => void; label: string; sub?: string; t: string }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} data-t={t} onClick={() => onChange(!on)} className="flex w-full items-center gap-3 rounded-2xl border border-white/[.06] bg-[linear-gradient(180deg,#1b1926,#15141d)] px-3.5 py-3 text-left [&+&]:mt-2">
+      <span className="min-w-0 flex-1"><b className="block text-sm font-semibold">{label}</b>{sub && <span className="block text-[12.5px] text-mute">{sub}</span>}</span>
+      <span className={cx("relative h-7 w-12 flex-none rounded-full transition", on ? "bg-vio" : "bg-[#2a2838]")}><i className={cx("absolute top-1 h-5 w-5 rounded-full bg-white transition-all", on ? "left-6" : "left-1")} /></span>
+    </button>
   );
 }
 

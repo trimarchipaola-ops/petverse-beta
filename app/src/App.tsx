@@ -3,8 +3,11 @@
 import { useEffect, useState, type ComponentType } from "react";
 import { AppProvider, TABS, useApp } from "@/lib/store";
 import { track } from "@/lib/tracking";
-import { BottomNav, CallOverlay, Phone, SheetOverlay, Toast, TopBar } from "@/components/Shell";
-import Splash from "@/screens/Splash";
+import { BottomNav, CallOverlay, FloatingAvatar, Phone, SheetOverlay, Toast, TopBar } from "@/components/Shell";
+import Splash, { Intro, ProTipoScreen } from "@/screens/Splash";
+import Reward from "@/screens/owner/Reward";
+import Social from "@/screens/owner/Social";
+import AvatarEditor from "@/screens/owner/AvatarEditor";
 import Onboarding from "@/screens/Onboarding";
 import Home from "@/screens/owner/Home";
 import Pet from "@/screens/owner/Pet";
@@ -13,15 +16,18 @@ import Services from "@/screens/owner/Services";
 import { Booked, Booking, ProfessionalDetail } from "@/screens/owner/Booking";
 import { OwnerMore, Plans } from "@/screens/owner/More";
 import { ProAgenda, ProDashboard, ProMore, ProRequestDetail, ProRequests, ProShowcase } from "@/screens/pro/Pro";
-import { BizCampaigns, BizDashboard, BizInsight, BizMore, BizPowered } from "@/screens/biz/Biz";
+import { BizCampaigns, BizDashboard, BizInsight, BizMore, BizPowered, BizRewards } from "@/screens/biz/Biz";
 import { Admin, Feedback, Info, PartnerModel, Sponsor } from "@/screens/common/Common";
 
 type Def = { C: ComponentType; title: (pet: string) => string; sub?: (pet: string) => string };
 const SCREENS: Record<string, Def> = {
   "owner:home": { C: Home, title: () => "Ciao!", sub: (p) => `Tutto quello che serve a ${p}` },
   "owner:pet": { C: Pet, title: (p) => p, sub: () => "Profilo, libretto e promemoria" },
-  "owner:ai": { C: AIGuide, title: () => "AI Guida", sub: (p) => `Triage e consigli per ${p}` },
+  "owner:ai": { C: AIGuide, title: () => "AI Guida", sub: (p) => `Salute, comportamento e cura di ${p}` },
   "owner:servizi": { C: Services, title: () => "Servizi", sub: () => "Professionisti verificati ed eventi" },
+  "owner:reward": { C: Reward, title: () => "Reward", sub: (p) => `Il percorso di ${p}` },
+  "owner:social": { C: Social, title: () => "Social", sub: () => "La community di PetVerse" },
+  avatar: { C: AvatarEditor, title: (p) => `L'avatar di ${p}`, sub: () => "Dalla razza o da una foto" },
   "owner:altro": { C: OwnerMore, title: () => "Altro" },
   "pro:dash": { C: ProDashboard, title: () => "Area professionisti", sub: () => "Dashboard" },
   "pro:richieste": { C: ProRequests, title: () => "Richieste", sub: () => "Arrivano già filtrate dal triage" },
@@ -31,7 +37,8 @@ const SCREENS: Record<string, Def> = {
   "biz:dash": { C: BizDashboard, title: () => "Area aziende", sub: () => "Formule per i partner" },
   "biz:insight": { C: BizInsight, title: () => "Insight di mercato", sub: () => "Dati aggregati e non sensibili" },
   "biz:powered": { C: BizPowered, title: () => "Powered by PetVerse", sub: () => "L'AI sul tuo sito" },
-  "biz:campagne": { C: BizCampaigns, title: () => "Campagne mirate", sub: () => "Per segmenti di proprietari" },
+  "biz:campagne": { C: BizCampaigns, title: () => "Le tue campagne", sub: () => "Risultati in tempo reale" },
+  "rewards-brand": { C: BizRewards, title: () => "Campagne Rewards", sub: () => "Nel programma loyalty" },
   "biz:altro": { C: BizMore, title: () => "Altro" },
   professionista: { C: ProfessionalDetail, title: () => "Professionista" },
   prenota: { C: Booking, title: () => "Prenota" },
@@ -65,7 +72,9 @@ function Screen() {
       </>
     );
   }
+  if (s.view === "intro") return <Intro />;
   if (s.view === "onboarding") return <Onboarding />;
+  if (s.view === "pro-tipo") return <ProTipoScreen />;
   if (!s.role) return <Splash />;
 
   const key = SCREENS[`${s.role}:${s.view}`] ? `${s.role}:${s.view}` : s.view;
@@ -75,9 +84,10 @@ function Screen() {
   return (
     <>
       <TopBar title={def.title(a.pet.nome)} sub={def.sub?.(a.pet.nome)} back={!isTab} />
-      <div key={key} className={`flex-1 animate-enter overflow-y-auto overflow-x-hidden px-[18px] pt-1 [scrollbar-width:none] ${s.view === "ai" ? "pb-[170px]" : "pb-[110px]"}`}>
+      <div key={key} className={`flex-1 animate-enter overflow-y-auto overflow-x-hidden px-[18px] pt-1 [scrollbar-width:none] ${s.view === "ai" ? "pb-[170px]" : s.role === "owner" ? "pb-[190px]" : "pb-[110px]"}`}>
         <C />
       </div>
+      <FloatingAvatar />
       <BottomNav />
     </>
   );

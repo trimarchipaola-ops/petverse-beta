@@ -10,7 +10,7 @@ export const LV: Record<Livello, { t: string; s: string }> = {
 };
 
 type Opz = [string, number];
-export type Flow = { id: string; kw: string[]; cat: Categoria; info?: boolean; qs: [string, Opz[]][]; adv: Partial<Record<Livello | "info", string[]>> };
+export type Flow = { id: string; kw: string[]; not?: string[]; cat: Categoria; info?: boolean; obiettivo?: string; qs: [string, Opz[]][]; adv: Partial<Record<Livello | "info", string[]>> };
 
 export const FLOWS: Flow[] = [
   { id: "zoppia", kw: ["zopp", "zampa", "cammina male", "gamba", "claudic"], cat: "vet", qs: [
@@ -41,6 +41,10 @@ export const FLOWS: Flow[] = [
     adv: { verde: ["Un pasto saltato è spesso transitorio: offri il cibo abituale a orari regolari.", "Evita di cambiare alimento per invogliarlo.", "Nei conigli invece anche poche ore senza cibo sono un segnale da non aspettare."],
       giallo: ["Annota cosa mangia e beve fino alla visita.", "Controlla gengive e denti, se riesci.", "Non forzare l'alimentazione."],
       rosso: ["Se non beve o è molto abbattuto, parti subito.", "Nei conigli e nei piccoli animali il digiuno è un'urgenza.", "Porta con te il cibo che mangia di solito."] } },
+  // CURA E IGIENE: prima della pelle, ma solo se non ci sono segni clinici
+  { id: "cura", kw: ["spazzol", "bagno", "toelett", "unghie", "igiene", "lavar", "nodi", "mantello"], not: ["grat", "prurit", "arross", "ferit", "sangue", "crost", "perde il pelo"], cat: "toel", info: true, obiettivo: "cura", qs: [
+      ["Che tipo di mantello ha?", [["Corto", 0], ["Lungo o folto", 0], ["Riccio", 0]]]],
+    adv: { info: ["Mantello corto: una spazzolata a settimana basta; folto o lungo: due o tre, insistendo dietro le orecchie e sotto le zampe.", "Il bagno ogni 4-8 settimane, con shampoo specifico per la specie: quello per persone altera la pelle.", "Controlla unghie e orecchie ogni una o due settimane.", "Per nodi stretti o un taglio, un toelettatore evita strappi e stress."] } },
   { id: "pelle", kw: ["grat", "prurit", "pelle", "pelo", "dermat", "orecchi", "arross"], cat: "vet", qs: [
       ["Dove si gratta di più?", [["In un punto solo", 0], ["In più zone", 1], ["Su tutto il corpo", 1]]],
       ["Vedi ferite, croste o perdita di pelo?", [["No", 0], ["Qualche arrossamento", 1], ["Ferite o zone senza pelo", 2]]],
@@ -57,6 +61,15 @@ export const FLOWS: Flow[] = [
   { id: "ingestione", kw: ["ingoiat", "ha mangiato", "cioccolat", "veleno", "uva", "xilitolo", "farmaco", "pianta"], cat: "vet", qs: [
       ["Sai cosa ha ingerito e quanto tempo fa?", [["Sì, meno di 2 ore fa", 3], ["Sì, più di 2 ore fa", 3], ["Non lo so con certezza", 3]]]],
     adv: { rosso: ["Non provocare il vomito di tua iniziativa.", "Porta con te la confezione o un campione di ciò che ha ingerito.", "Chiama subito il veterinario o un pronto soccorso veterinario."] } },
+  // PAURE E RUMORI: comportamento, non salute (es. «si spaventa se sente abbaiare altri cani»)
+  { id: "paura", kw: ["spavent", "paura", "rumor", "botti", "temporal", "trema", "si nasconde", "timoros", "fobia"], cat: "comp", info: true, obiettivo: "serenita", qs: [
+      ["Cosa lo spaventa di più?", [["Altri cani che abbaiano", 0], ["Rumori forti (botti, temporali)", 0], ["Persone o luoghi nuovi", 0]]],
+      ["Come reagisce?", [["Si blocca o vuole tornare a casa", 0], ["Abbaia o tira", 0], ["Trema o ansima", 0]]]],
+    adv: { info: ["Non forzarlo verso ciò che lo spaventa: lascia che osservi da una distanza a cui resta tranquillo.", "Associa il suono a qualcosa di bello: un premio o un gioco ogni volta che sente abbaiare in lontananza, a volume che tollera.", "Accorcia la distanza a piccoli passi, in giorni diversi, e fermati se lo vedi irrigidirsi.", "Tremori, ansimare o paura che peggiora meritano un educatore o un comportamentalista: costruisce un percorso su misura."] } },
+  // GIOCO E STIMOLAZIONE
+  { id: "gioco", kw: ["gioc", "annoi", "stimol", "energia", "piove", "in casa cosa", "arricchiment", "attivit"], cat: "comp", info: true, obiettivo: "gioco", qs: [
+      ["Quanto tempo gioca con te ogni giorno?", [["Meno di 15 minuti", 0], ["Tra 15 e 30 minuti", 0], ["Più di 30 minuti", 0]]]],
+    adv: { info: ["Giochi olfattivi: nascondi qualche crocchetta in una coperta arrotolata o in scatole di cartone. Stancano la mente più di una corsa.", "Sessioni brevi e ripetute, da 5-10 minuti, funzionano meglio di una lunga.", "Alterna i giochi: tenerne alcuni da parte e riproporli li rende di nuovo interessanti.", "Il percorso Reward ti propone ogni settimana attività di gioco adatte alla sua specie."] } },
   { id: "comportamento", kw: ["ansia", "abbai", "distrugg", "aggress", "separaz", "piange", "morde", "guinzaglio", "addestr", "educa"], cat: "comp", info: true, qs: [
       ["Quando succede?", [["Quando resta solo", 0], ["In passeggiata", 0], ["Con persone o animali", 0]]]],
     adv: { info: ["Lavora a piccoli passi: brevi uscite di casa, rientri tranquilli, senza saluti enfatici.", "Un gioco di attivazione mentale prima di uscire aiuta a scaricare la tensione.", "Premia i comportamenti calmi invece di sgridare quelli sbagliati.", "Se dura da settimane, un educatore cinofilo può costruire un percorso su misura."] } },
@@ -75,7 +88,7 @@ export const GENERIC: Flow = { id: "generico", kw: [], cat: "vet", qs: [
 
 export const pickFlow = (text: string) => {
   const t = text.toLowerCase();
-  return FLOWS.find((f) => f.kw.some((k) => t.includes(k))) ?? GENERIC;
+  return FLOWS.find((f) => f.kw.some((k) => t.includes(k)) && !(f.not ?? []).some((k) => t.includes(k))) ?? GENERIC;
 };
 
 export const levelOf = (score: number, f: Flow): Livello | null => {
