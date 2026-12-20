@@ -30,7 +30,7 @@ Aggiungendo `#admin` all'indirizzo si apre il riepilogo delle interazioni regist
 
 ## Versione 0.5 — 20 dicembre 2026
 
-Modifiche concordate nella call del 20/12/2026 tra Paola Trimarchi e Olimpia Cordeschi e nei documenti di Olimpia (01 Brand & Avatar Design Guidelines, 02 Loyalty & Rewards Programme, 03 Beta Implementation Brief). La versione precedente è conservata nell'etichetta Git `beta-v0.4-2026-12-16`.
+Modifiche concordate nella call del 20/12/2026 tra Paola Trimarchi e Olimpia Cordeschi e nei documenti di Olimpia (01 Brand & Avatar Design Guidelines, 02 Loyalty & Rewards Programme, 03 Beta Implementation Brief). La versione precedente è conservata nel ramo Git `beta-v0.4-2026-12-16`.
 
 **Proprietario**
 - Apertura di circa un secondo con logo e mascotte; il profilo scelto viene ricordato. Il cambio profilo è sempre nel pulsante in alto a destra e il tasto Indietro del browser o del telefono torna alla schermata precedente, fino alla scelta del profilo.
